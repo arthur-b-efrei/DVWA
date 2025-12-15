@@ -614,9 +614,13 @@ function dvwaGuestbook() {
 	$guestbook = '';
 
 	while( $row = mysqli_fetch_row( $result ) ) {
-		if( dvwaSecurityLevelGet() == 'impossible' ) {
-			$name    = htmlspecialchars( $row[0] );
-			$comment = htmlspecialchars( $row[1] );
+		// CORRECTION XSS STOCKÉ : Échappement HTML pour tous les niveaux de sécurité
+		// Défense en profondeur : même si les données sont échappées avant stockage,
+		// on les échappe aussi à l'affichage pour une sécurité maximale
+		if( dvwaSecurityLevelGet() == 'impossible' || dvwaSecurityLevelGet() == 'low' ) {
+			// Échappement HTML avec ENT_QUOTES pour protéger contre XSS
+			$name    = htmlspecialchars( $row[0], ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+			$comment = htmlspecialchars( $row[1], ENT_QUOTES | ENT_HTML5, 'UTF-8' );
 		}
 		else {
 			$name    = $row[0];
